@@ -93,6 +93,7 @@ cache-purge: ## vide les caches WordPress et ceux des constructeurs de pages act
 endif
 
 ifeq ($(filter deploy,$(PROJECT_OVERRIDES)),)
-deploy: upbuild ## prod : reconstruit, redémarre, recrée nginx (config régénérée ; le code est déjà à jour par git)
+deploy: upbuild ## prod : reconstruit, redémarre, recrée php et nginx (ini et config relus ; le code est déjà à jour par git)
+	@$(RECREATE_PHP)
 	$(RECREATE_NGINX)
 endif

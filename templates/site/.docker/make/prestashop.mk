@@ -15,6 +15,7 @@ clean-cache: ## vide le cache (var/cache/dev et var/cache/prod)
 endif
 
 ifeq ($(filter deploy,$(PROJECT_OVERRIDES)),)
-deploy: upbuild clean-cache ## prod : reconstruit, redémarre, vide le cache, recrée nginx (config régénérée)
+deploy: upbuild clean-cache ## prod : reconstruit, redémarre, vide le cache, recrée php et nginx (ini et config relus)
+	@$(RECREATE_PHP)
 	$(RECREATE_NGINX)
 endif

@@ -28,6 +28,10 @@ EXEC_PHP := $(DOCKER_COMPOSE) exec php
 # La config nginx est générée au démarrage du conteneur depuis le fichier monté : `up --build` ne la
 # recharge pas si elle seule a changé. Les cibles deploy recréent nginx après le redémarrage.
 RECREATE_NGINX := $(DOCKER_COMPOSE) up -d --force-recreate --no-deps nginx
+# Même chose pour PHP : les .ini (90-extra-config.ini, project/php.ini) sont montés fichier par fichier ; un git pull
+# ou un rsync remplace le fichier et le conteneur garde l'ancien. Les cibles deploy recréent php et worker présents.
+RECREATE_PHP := svcs=$$($(DOCKER_COMPOSE) config --services 2>/dev/null | grep -xE 'php|worker' | tr '\n' ' '); \
+	if [ -n "$$svcs" ]; then echo "recréation : $$svcs"; $(DOCKER_COMPOSE) up -d --force-recreate --no-deps $$svcs; fi
 
 # Réglages et cibles propres au projet (facultatif), AVANT les cibles communes et le type : ses variables
 # (SF_* de deploy.mk…) doivent être posées quand le fichier du type est lu. Les fichiers communs restent

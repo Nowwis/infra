@@ -180,8 +180,8 @@ services:
 ```
 
 (2) PHP ini du projet, lu après `90-extra-config.ini`. Un fichier monté seul garde l'ancienne version après un
-`git pull` tant que le conteneur n'est pas recréé : après une modification,
-`docker compose … up -d --force-recreate --no-deps php` (et `worker`).
+`git pull` tant que le conteneur n'est pas recréé : `make deploy` recrée donc `php` et `worker` (s'ils existent)
+à chaque fois ; hors déploiement, `docker compose … up -d --force-recreate --no-deps php` (et `worker`).
 
 ```ini
 ; .docker/project/php.ini
