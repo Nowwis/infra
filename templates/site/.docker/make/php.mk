@@ -6,6 +6,7 @@ install: ## dépendances PHP (composer.json présent)
 endif
 
 ifeq ($(filter deploy,$(PROJECT_OVERRIDES)),)
-deploy: upbuild install ## prod : reconstruit, redémarre, dépendances, recrée nginx (config régénérée)
+deploy: upbuild install ## prod : reconstruit, redémarre, dépendances, recrée php et nginx (ini et config relus)
+	@$(RECREATE_PHP)
 	$(RECREATE_NGINX)
 endif

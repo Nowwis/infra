@@ -50,6 +50,7 @@ ifneq ($(wildcard .docker/make/deploy.mk),)
 include .docker/make/deploy.mk
 else
 deploy: upbuild install migrate clean-cache
+	@$(RECREATE_PHP)
 	$(RECREATE_NGINX)
 endif
 deploy: ## prod : post_deploy (deploy.mk commun s'il est là, sinon reconstruit, dépendances, migrations, cache)
