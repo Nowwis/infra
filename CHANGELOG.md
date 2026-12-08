@@ -6,6 +6,13 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Sécurité
+- HSTS au palier 2 : `stsSeconds` passe de 300 à **31536000** (un an) dans `security-headers` et
+  `security-headers-idp` (`dynamic/prod/main.yaml`), après deux mois sans incident au palier 1.
+  `includeSubDomains` et `preload` restent désactivés. **Action serveur** : `git pull` (configuration
+  dynamique, rechargée à chaud par Traefik).
+- `templates/site` : `expose_php = Off` dans `90-extra-config.ini`, l'en-tête `X-Powered-By: PHP/x.y.z`
+  n'est plus envoyé. **Action serveur** : aucune ici ; chaque site reprend le fichier commun (alignement
+  des copies) puis `make ENV=prod deploy`.
 - Traefik passe en **v3.8** (`traefik:v3.8`) : la 3.7 n'a plus de correctifs depuis le 2026-11-23, et la
   3.7.19 est touchée par GHSA-3rh5-223h-cpwr (high, épuisement mémoire du middleware Compress sans
   authentification), GHSA-42x2-976f-ph52 et GHSA-9657-c2gv-wjpj (medium). Changements cassants de la 3.8 sans

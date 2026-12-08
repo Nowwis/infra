@@ -14,10 +14,10 @@ http:
     security-headers:
       headers:
         # HSTS par paliers : une erreur est irréversible côté navigateur pendant max-age.
-        # Palier 1 = 300 s. Passer à 31536000 après quelques jours sans incident, puis
-        # includeSubDomains et preload seulement après inventaire de TOUS les sous-domaines
-        # (chacun doit être joignable en HTTPS seul).
-        stsSeconds: 300
+        # Palier 1 = 300 s, palier 2 = 31536000 (un an) depuis décembre 2026, après deux mois
+        # sans incident. includeSubDomains et preload seulement après inventaire de TOUS les
+        # sous-domaines (chacun doit être joignable en HTTPS seul).
+        stsSeconds: 31536000
         stsIncludeSubdomains: false
         stsPreload: false
         contentTypeNosniff: true
@@ -36,7 +36,7 @@ http:
     # depuis Traefik les écraserait : on n'ajoute que ce qui manque.
     security-headers-idp:
       headers:
-        stsSeconds: 300
+        stsSeconds: 31536000
         stsIncludeSubdomains: false
         stsPreload: false
         permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=()"

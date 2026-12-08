@@ -56,8 +56,8 @@ dépôt privé ou un gestionnaire de secrets, selon le gabarit `HOSTS.md`.
 ## 4. En-têtes de sécurité
 
 Déclarés dans `dynamic/prod/main.yaml`, **opt-in par application** (`security-headers@file`).
-HSTS démarre à 300 s : une erreur est irréversible côté navigateur pendant tout `max-age`.
-Passer à un an, puis `includeSubDomains`, puis `preload`, seulement après inventaire de **tous**
+HSTS par paliers, car une erreur est irréversible côté navigateur pendant tout `max-age` : 300 s au
+départ, un an depuis décembre 2026. `includeSubDomains`, puis `preload`, seulement après inventaire de **tous**
 les sous-domaines (chacun doit être joignable en HTTPS seul). Pas de Content-Security-Policy au
 niveau du proxy : elle demande un nonce par requête, donc elle relève de l'application.
 
