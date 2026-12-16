@@ -435,3 +435,47 @@ STUB
   run grep -E '^[[:space:]]*image:[[:space:]]*mysql:8\.4([[:space:]]|$)' "$ROOT/compose.yml"
   [ "$status" -eq 0 ]
 }
+
+@test "glitchtip : Brevo complet (backend, clé, expéditeur) : OK" {
+  env_prod; glitchtip_on
+  printf 'GLITCHTIP_EMAIL_BACKEND=anymail.backends.sendinblue.EmailBackend\nGLITCHTIP_BREVO_API_KEY=xkeysib-abc\nGLITCHTIP_FROM_EMAIL=no-reply@example.org\n' >> "$INFRA_ENV_FILE"
+  run infra-check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"envoi des e-mails configuré"* ]]
+}
+
+@test "glitchtip : clé Brevo sans backend : échec (aucun mail ne partirait)" {
+  env_local; glitchtip_on
+  printf 'GLITCHTIP_BREVO_API_KEY=xkeysib-abc\nGLITCHTIP_FROM_EMAIL=no-reply@example.org\n' >> "$INFRA_ENV_FILE"
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"aucun mail ne partirait"* ]]
+}
+
+@test "glitchtip : backend Brevo sans clé, ou sans expéditeur : échec" {
+  env_local; glitchtip_on
+  printf 'GLITCHTIP_EMAIL_BACKEND=anymail.backends.sendinblue.EmailBackend\n' >> "$INFRA_ENV_FILE"
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"sans GLITCHTIP_BREVO_API_KEY"* ]]
+  printf 'GLITCHTIP_BREVO_API_KEY=xkeysib-abc\n' >> "$INFRA_ENV_FILE"
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"GLITCHTIP_FROM_EMAIL vide"* ]]
+}
+
+@test "glitchtip : backend brevo (nouveau nom) refusé, EMAIL_URL + backend refusés" {
+  env_local; glitchtip_on
+  printf 'GLITCHTIP_EMAIL_BACKEND=anymail.backends.brevo.EmailBackend\nGLITCHTIP_EMAIL_URL=smtp+tls://u:p@h:587\nGLITCHTIP_FROM_EMAIL=a@b.c\n' >> "$INFRA_ENV_FILE"
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"prendre anymail.backends.sendinblue.EmailBackend"* ]]
+  [[ "$output" == *"n'en garder qu'un"* ]]
+}
+
+@test "glitchtip : sans configuration d'envoi, signalé sans échec" {
+  env_local; glitchtip_on
+  run infra-check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"jamais envoyés"* ]]
+}

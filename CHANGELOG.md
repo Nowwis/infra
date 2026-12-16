@@ -6,6 +6,13 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Ajouts
+- Profil `glitchtip` : envoi des e-mails par **Brevo (API)** avec `GLITCHTIP_EMAIL_BACKEND` et
+  `GLITCHTIP_BREVO_API_KEY`, ou par SMTP avec `GLITCHTIP_EMAIL_URL` ; `make check` refuse un mode incomplet
+  ou deux modes à la fois, et exige `GLITCHTIP_FROM_EMAIL` dès qu'un envoi réel est configuré. Le défaut
+  ne change pas (e-mails écrits dans le journal). **Action serveur** (hôte GlitchTip seulement) : variables
+  `.env`, `make deploy` puis `docker compose up -d glitchtip`.
+
+### Ajouts
 - Profil optionnel **`glitchtip`** : GlitchTip 7.0.1 (suivi des erreurs compatible avec les SDK
   Sentry et l'API Sentry `/api/0` en lecture) et sa base Postgres 18 dédiée, sur un réseau interne.
   `make check` exige `GLITCHTIP_DOMAIN`, `GLITCHTIP_SECRET_KEY` (32 caractères) et

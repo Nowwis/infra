@@ -210,9 +210,14 @@ services:
       - SECRET_KEY=${GLITCHTIP_SECRET_KEY:-}
       - GLITCHTIP_DOMAIN=https://${GLITCHTIP_DOMAIN:-}
       - DEFAULT_FROM_EMAIL=${GLITCHTIP_FROM_EMAIL:-}
-      # Défaut : e-mails écrits dans le journal, jamais envoyés (le tri passe par l API) ;
-      # sinon smtp+tls://user:mdp@hôte:587 (mots de passe de compte, alertes GlitchTip).
-      - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-consolemail://}
+      # E-mails (alertes, mots de passe). Trois modes, choisis dans .env (make check vérifie la cohérence) :
+      # - défaut : écrits dans le journal du conteneur, jamais envoyés ;
+      # - Brevo par API : GLITCHTIP_EMAIL_BACKEND=anymail.backends.sendinblue.EmailBackend + GLITCHTIP_BREVO_API_KEY
+      #   (GlitchTip ne transmet à Anymail que les clés SENDINBLUE_*, d'où l'ancien nom du backend) ;
+      # - SMTP : GLITCHTIP_EMAIL_URL=smtp+tls://user:mdp@hôte:587 (écrase EMAIL_BACKEND).
+      - EMAIL_BACKEND=${GLITCHTIP_EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      - SENDINBLUE_API_KEY=${GLITCHTIP_BREVO_API_KEY:-}
+      - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-}
       # Comptes et organisations créés par l'opérateur (manage.py), jamais depuis la page publique.
       - ENABLE_USER_REGISTRATION=false
       - ENABLE_ORGANIZATION_CREATION=false

@@ -177,6 +177,25 @@ if [ "$glitchtip" = 1 ]; then
   for k in GLITCHTIP_DB_PASSWORD GLITCHTIP_SECRET_KEY; do
     case "$(v "$k")" in *[\$@:/\ ]*) fail "$k contient un caractère interdit (\$ @ : / ou espace) : openssl rand -hex 32" ;; esac
   done
+  # E-mails : un seul mode d'envoi, complet. EMAIL_URL écrase EMAIL_BACKEND dans GlitchTip.
+  eb="$(v GLITCHTIP_EMAIL_BACKEND)"; bk="$(v GLITCHTIP_BREVO_API_KEY)"; eu="$(v GLITCHTIP_EMAIL_URL)"
+  case "$eb" in
+    ''|django.core.mail.backends.console.EmailBackend) ;;
+    anymail.backends.sendinblue.EmailBackend)
+      [ -n "$bk" ] || fail "GLITCHTIP_EMAIL_BACKEND Brevo sans GLITCHTIP_BREVO_API_KEY" ;;
+    anymail.backends.brevo.EmailBackend)
+      fail "GLITCHTIP_EMAIL_BACKEND : prendre anymail.backends.sendinblue.EmailBackend (GlitchTip ne transmet que SENDINBLUE_API_KEY)" ;;
+    *) printf '  i GLITCHTIP_EMAIL_BACKEND=%s : non vérifié par make check\n' "$eb" ;;
+  esac
+  [ -n "$bk" ] && [ "$eb" != anymail.backends.sendinblue.EmailBackend ] \
+    && fail "GLITCHTIP_BREVO_API_KEY renseignée mais GLITCHTIP_EMAIL_BACKEND n'est pas anymail.backends.sendinblue.EmailBackend : aucun mail ne partirait"
+  [ -n "$eu" ] && [ -n "$eb" ] && fail "GLITCHTIP_EMAIL_URL et GLITCHTIP_EMAIL_BACKEND à la fois : EMAIL_URL écrase le backend, n'en garder qu'un"
+  if [ -n "$eu" ] || [ -n "$bk" ]; then
+    if [ -n "$(v GLITCHTIP_FROM_EMAIL)" ]; then ok "GlitchTip : envoi des e-mails configuré"
+    else fail "GLITCHTIP_FROM_EMAIL vide : l'envoyeur refuserait les e-mails (adresse d'un domaine validé)"; fi
+  else
+    printf '  i GlitchTip : e-mails écrits dans le journal, jamais envoyés\n'
+  fi
 else
   printf '  i profil glitchtip inactif\n'
 fi
