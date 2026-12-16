@@ -44,6 +44,9 @@ deploy: ## sur un hôte : git pull --ff-only, check, puis recréation du reverse
 	fi; \
 	if $(COMPOSE) config --services 2>/dev/null | grep -qx gatus; then \
 	  echo "profil gatus actif : mise à jour du service si compose.yml a changé (sa liste se recharge seule)."; $(COMPOSE) up -d gatus; \
+	fi; \
+	if $(COMPOSE) config --services 2>/dev/null | grep -qx glitchtip; then \
+	  echo "profil glitchtip actif : mise à jour des services si compose.yml a changé (migrations au démarrage)."; $(COMPOSE) up -d glitchtip-postgres glitchtip; \
 	fi
 
 certs: ## local : génère le certificat mkcert *.docker.test dans configuration/traefik2/certs

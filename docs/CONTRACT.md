@@ -128,6 +128,7 @@ résolveur `le` en prod ; le refus en 403 de tout chemin caché hors `/.well-kno
 hôtes et dans les deux ENV (`SECURITY.md` §5), qui ne dispense pas l'application du point 7 du §5.
 
 Non promis : `infra_gatus` (profil optionnel, hors contrat : une application ne s'y branche pas,
-elle est ajoutée à la config Gatus de l'hôte qui la surveille, hors du dépôt) ; un port publié sur l'hôte pour SQL ; une version précise de Traefik au-delà de la
+elle est ajoutée à la config Gatus de l'hôte qui la surveille, hors du dépôt) ; `infra_glitchtip` (profil optionnel :
+une application n'y est reliée que par son DSN, en HTTPS public, jamais par un réseau Docker) ; un port publié sur l'hôte pour SQL ; une version précise de Traefik au-delà de la
 2.x ; qu'un middleware déclaré dans `dynamic/local/` existe aussi en `prod` (ils sont
 indépendants par construction).

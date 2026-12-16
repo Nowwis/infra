@@ -166,6 +166,72 @@ services:
     networks:
       - traefik
 
+  # Suivi des erreurs applicatives, compatible avec les SDK Sentry (on ne change que le DSN) et avec
+  # l'API Sentry /api/0 en lecture (issues, événements). Profil optionnel `glitchtip`.
+  # L'interface et l'ingestion partagent GLITCHTIP_DOMAIN : l'ingestion doit rester publique (les SDK
+  # navigateur envoient depuis le poste du visiteur), l'interface est protégée par le compte GlitchTip
+  # (inscription fermée, double authentification), pas par une basic auth qui bloquerait les SDK.
+  # Base dédiée, sur un réseau interne au projet : jamais exposée ni partagée avec les applications.
+  glitchtip-postgres:
+    image: postgres:18
+    container_name: infra_glitchtip_postgres
+    restart: always
+    profiles: [glitchtip]
+    environment:
+      - POSTGRES_USER=glitchtip
+      - POSTGRES_DB=glitchtip
+      - POSTGRES_PASSWORD=${GLITCHTIP_DB_PASSWORD:-}
+    # Recommandé par la doc d'installation : les tables d'événements sont partitionnées.
+    command: [postgres, -c, max_locks_per_transaction=512]
+    volumes:
+      # Postgres 18 range ses données dans /var/lib/postgresql/18/docker : on monte le parent.
+      - ./datas/glitchtip/postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - glitchtip
+
+  glitchtip:
+    image: glitchtip/glitchtip:7.0.1
+    container_name: infra_glitchtip
+    restart: always
+    profiles: [glitchtip]
+    # Web, tâches et planificateur dans un seul conteneur ; sans Valkey, la file passe par Postgres.
+    command: ./bin/run-all-in-one.sh
+    depends_on:
+      glitchtip-postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-}@glitchtip-postgres:5432/glitchtip
+      - VALKEY_URL=
+      - SECRET_KEY=${GLITCHTIP_SECRET_KEY:-}
+      - GLITCHTIP_DOMAIN=https://${GLITCHTIP_DOMAIN:-}
+      - DEFAULT_FROM_EMAIL=${GLITCHTIP_FROM_EMAIL:-}
+      # Défaut : e-mails écrits dans le journal, jamais envoyés (le tri passe par l API) ;
+      # sinon smtp+tls://user:mdp@hôte:587 (mots de passe de compte, alertes GlitchTip).
+      - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-consolemail://}
+      # Comptes et organisations créés par l'opérateur (manage.py), jamais depuis la page publique.
+      - ENABLE_USER_REGISTRATION=false
+      - ENABLE_ORGANIZATION_CREATION=false
+      - GLITCHTIP_MAX_EVENT_LIFE_DAYS=${GLITCHTIP_MAX_EVENT_LIFE_DAYS:-90}
+      - GLITCHTIP_ENABLE_MCP=true
+    volumes:
+      - ./datas/glitchtip/uploads:/code/uploads
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.glitchtip.rule=Host(`${GLITCHTIP_DOMAIN:-}`)"
+      - "traefik.http.routers.glitchtip.tls=true"
+      - "traefik.http.routers.glitchtip.entrypoints=${TRAEFIK_ENTRYPOINT}"
+      - "traefik.http.routers.glitchtip.tls.certresolver=${TRAEFIK_CERTRESOLVER}"
+      - "traefik.http.services.glitchtip.loadbalancer.server.port=8000"
+      - "traefik.docker.network=traefik"
+    networks:
+      - traefik
+      - glitchtip
+
 # Réseaux créés une fois par hôte (make networks) : ils survivent au `down` du socle et sont
 # rejoints par les applications en `external: true`.
 networks:
@@ -175,3 +241,6 @@ networks:
     external: true
   mailer:
     external: true
+  # Propre au profil glitchtip (créé par compose) : relie GlitchTip à sa seule base.
+  glitchtip:
+    internal: true

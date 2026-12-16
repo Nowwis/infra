@@ -314,6 +314,70 @@ set_var() { sed -i "s|^$1=.*|$1=$2|" "$INFRA_ENV_FILE"; }
   [ "$status" -eq 0 ]
 }
 
+# --- glitchtip ------------------------------------------------------------------
+glitchtip_on() {
+  cat >> "$INFRA_ENV_FILE" <<'EOF'
+COMPOSE_PROFILES=glitchtip
+GLITCHTIP_DOMAIN=errors.docker.test
+GLITCHTIP_SECRET_KEY=0123456789abcdef0123456789abcdef
+GLITCHTIP_DB_PASSWORD=fedcba9876543210
+EOF
+}
+
+@test "glitchtip : profil inactif, variables non exigées" {
+  env_local
+  run infra-check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"profil glitchtip inactif"* ]]
+}
+
+@test "glitchtip : profil actif, complet : OK en local et en prod" {
+  env_local; glitchtip_on
+  run infra-check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"GLITCHTIP_SECRET_KEY renseignée (glitchtip)"* ]]
+  env_prod; glitchtip_on
+  run infra-check
+  [ "$status" -eq 0 ]
+}
+
+@test "glitchtip : profil actif via PROFILES, variables absentes : échec" {
+  env_local
+  PROFILES=glitchtip run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"GLITCHTIP_DOMAIN vide"* ]]
+  [[ "$output" == *"GLITCHTIP_SECRET_KEY vide"* ]]
+  [[ "$output" == *"GLITCHTIP_DB_PASSWORD vide"* ]]
+}
+
+@test "glitchtip : clé secrète courte : échec" {
+  env_local; glitchtip_on; set_var GLITCHTIP_SECRET_KEY change_me
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"GLITCHTIP_SECRET_KEY trop courte"* ]]
+}
+
+@test "glitchtip : mot de passe de base avec @ (casse DATABASE_URL) : échec" {
+  env_local; glitchtip_on; set_var GLITCHTIP_DB_PASSWORD 'ab@cd'
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"GLITCHTIP_DB_PASSWORD contient un caractère interdit"* ]]
+}
+
+@test "glitchtip : domaine avec schéma : échec" {
+  env_local; glitchtip_on; set_var GLITCHTIP_DOMAIN 'https://errors.docker.test'
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"nom d'hôte seul attendu"* ]]
+}
+
+@test "glitchtip : domaine identique à MAILPIT_DOMAIN : échec" {
+  env_local; glitchtip_on; set_var GLITCHTIP_DOMAIN mailer.docker.test
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"GLITCHTIP_DOMAIN = MAILPIT_DOMAIN"* ]]
+}
+
 # --- série MySQL : faux `docker` qui répond pour les réseaux, compose config et le conteneur MySQL.
 # STUB_MYSQL_IMAGE = image du conteneur en service (vide : aucun conteneur).
 mysql_stub() {

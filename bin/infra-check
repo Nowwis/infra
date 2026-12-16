@@ -11,6 +11,7 @@
 #   6. profil gatus actif (COMPOSE_PROFILES du .env ou de l'environnement, ou PROFILES de make) :
 #      variables, dossier GATUS_CONFIG_DIR (absolu, hors du checkout, au moins un .yaml),
 #      variables référencées par la config
+#   6 bis. profil glitchtip actif : domaine, clé secrète (32 caractères), mot de passe de base
 #   7. réseaux externes traefik, databases, mailer (si docker est disponible)
 #   8. `docker compose config` valide (si docker est disponible)
 #   9. profil gatus : la config est chargée par l'image Gatus elle-même (si docker est disponible)
@@ -151,6 +152,33 @@ if [ "$gatus" = 1 ]; then
   fi
 else
   printf '  i profil gatus inactif\n'
+fi
+
+# --- 6 bis. GlitchTip (profil optionnel) ----------------------------------------
+glitchtip=0
+for p in $(printf '%s %s %s' "${PROFILES:-}" "${COMPOSE_PROFILES:-}" "$(v COMPOSE_PROFILES)" | tr ',' ' '); do
+  [ "$p" = glitchtip ] && glitchtip=1
+done
+if [ "$glitchtip" = 1 ]; then
+  for k in GLITCHTIP_DOMAIN GLITCHTIP_SECRET_KEY GLITCHTIP_DB_PASSWORD; do
+    if [ -n "$(v "$k")" ]; then ok "$k renseignée (glitchtip)"; else fail "$k vide ou absente (profil glitchtip)"; fi
+  done
+  gd="$(v GLITCHTIP_DOMAIN)"
+  if [ -n "$gd" ]; then
+    for other in MONITORING_DOMAIN PMA_DOMAIN MAILPIT_DOMAIN GATUS_DOMAIN; do
+      [ "$gd" = "$(v "$other")" ] && fail "GLITCHTIP_DOMAIN = $other : deux routeurs sur le même hôte"
+    done
+    case "$gd" in *://*|*/*) fail "GLITCHTIP_DOMAIN='$gd' : nom d'hôte seul attendu (sans schéma ni chemin)" ;; esac
+  fi
+  # SECRET_KEY signe les sessions et les jetons : une clé courte ou d'exemple les rend devinables.
+  sk="$(v GLITCHTIP_SECRET_KEY)"
+  if [ -n "$sk" ] && [ "${#sk}" -lt 32 ]; then fail "GLITCHTIP_SECRET_KEY trop courte (32 caractères minimum : openssl rand -hex 32)"; fi
+  # Les deux valeurs entrent dans une URL (DATABASE_URL) ou un .env : `$` tronqué, `@ : /` cassent l'URL.
+  for k in GLITCHTIP_DB_PASSWORD GLITCHTIP_SECRET_KEY; do
+    case "$(v "$k")" in *[\$@:/\ ]*) fail "$k contient un caractère interdit (\$ @ : / ou espace) : openssl rand -hex 32" ;; esac
+  done
+else
+  printf '  i profil glitchtip inactif\n'
 fi
 
 # --- 7 à 9. docker -------------------------------------------------------------
