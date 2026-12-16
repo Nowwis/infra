@@ -5,6 +5,14 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 
 ## Non publié
 
+### Ajouts
+- Profil optionnel **`glitchtip`** : GlitchTip 7.0.1 (suivi des erreurs compatible avec les SDK
+  Sentry et l'API Sentry `/api/0` en lecture) et sa base Postgres 18 dédiée, sur un réseau interne.
+  `make check` exige `GLITCHTIP_DOMAIN`, `GLITCHTIP_SECRET_KEY` (32 caractères) et
+  `GLITCHTIP_DB_PASSWORD` quand le profil est actif. **Action serveur** (hôte qui l'héberge
+  seulement) : DNS du sous-domaine, variables `.env`, `glitchtip` dans `COMPOSE_PROFILES`, `make up`,
+  `createsuperuser` (docs/COMMANDS.md).
+
 ### Sécurité
 - HSTS au palier 2 : `stsSeconds` passe de 300 à **31536000** (un an) dans `security-headers` et
   `security-headers-idp` (`dynamic/prod/main.yaml`), après deux mois sans incident au palier 1.

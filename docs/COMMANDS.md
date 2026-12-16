@@ -118,6 +118,20 @@ Ajouter ou modifier un point de contrôle : éditer le fichier dans `GATUS_CONFI
 Gatus le recharge à chaud. Retirer un **fichier** : `docker restart infra_gatus` (Gatus ne voit pas
 une suppression).
 
+### Activer GlitchTip (suivi des erreurs) sur un hôte
+
+```bash
+$EDITOR .env    # COMPOSE_PROFILES=gatus,glitchtip, GLITCHTIP_DOMAIN, GLITCHTIP_SECRET_KEY,
+                # GLITCHTIP_DB_PASSWORD (openssl rand -hex 32 / -hex 24)
+make check && make up
+# Premier compte (inscription fermée) puis organisation, depuis l'interface une fois connecté :
+docker exec -it infra_glitchtip ./manage.py createsuperuser
+```
+Les applications pointent leur DSN Sentry sur `https://<clé>@<GLITCHTIP_DOMAIN>/<id projet>` (page
+du projet dans GlitchTip) ; aucun autre changement côté SDK. Mise à jour de l'image : changer la
+version dans `compose.yml`, `make deploy` puis `docker compose up -d glitchtip` (les migrations
+passent au démarrage). Sauvegarde : `datas/glitchtip/` (base Postgres et pièces jointes).
+
 ### Renommer des bases vers la convention `<env>_<slug>`
 
 ```bash
