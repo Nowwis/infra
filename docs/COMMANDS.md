@@ -132,6 +132,11 @@ du projet dans GlitchTip) ; aucun autre changement côté SDK. Mise à jour de l
 version dans `compose.yml`, `make deploy` puis `docker compose up -d glitchtip` (les migrations
 passent au démarrage). Sauvegarde : `datas/glitchtip/` (base Postgres et pièces jointes).
 
+E-mails (alertes, mots de passe) par Brevo : `GLITCHTIP_EMAIL_BACKEND=anymail.backends.sendinblue.EmailBackend`,
+`GLITCHTIP_BREVO_API_KEY`, `GLITCHTIP_FROM_EMAIL` (domaine validé chez Brevo), puis `make check` et
+`docker compose up -d glitchtip`. Les alertes se règlent par projet dans GlitchTip (Paramètres du projet →
+Alertes : seuil d'événements, destinataires).
+
 ### Renommer des bases vers la convention `<env>_<slug>`
 
 ```bash
