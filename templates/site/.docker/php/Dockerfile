@@ -7,13 +7,15 @@ ARG GID=1000
 
 # Extensions communes à Symfony, WordPress et PrestaShop 9 (gd, intl, zip, pdo_mysql, mysqli,
 # exif, bcmath, opcache, soap) ; pcntl : arrêt propre du worker Messenger sur SIGTERM.
+# opcache : intégré à PHP depuis 8.5 (plus rien à installer), extension à compiler avant.
 # msmtp : sendmail minimal ; en local, php/91-local-mail.ini y envoie mail() vers Mailpit.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git unzip curl msmtp \
         libzip-dev libpng-dev libfreetype6-dev libjpeg62-turbo-dev libwebp-dev libicu-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mysqli zip gd intl exif bcmath opcache pcntl soap \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mysqli zip gd intl exif bcmath pcntl soap \
+        $(php -r 'echo PHP_VERSION_ID < 80500 ? "opcache" : "";') \
     && rm -rf /var/lib/apt/lists/*
 
 ARG COMPOSER_VERSION=2
