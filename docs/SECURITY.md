@@ -5,9 +5,9 @@
 | Service | `ENV=local` | `ENV=prod` |
 |---|---|---|
 | Tableau de bord Traefik | ouvert (`insecure=true`), **écoute restreinte obligatoire** (`TRAEFIK_BIND`) | basic-auth `auth`, `insecure=false` |
-| phpMyAdmin | basic-auth dédié (**obligatoire**, sinon 404) | idem |
+| phpMyAdmin | basic-auth dédié (**obligatoire**, sinon 404), ou aucun avec `compose.local-noauth.yml` (opt-in) | basic-auth dédié, **obligatoire** |
 | Mailpit | libre ou `mailpit-auth` selon `.env` | basic-auth `mailpit-auth` |
-| Gatus (profil) | basic-auth dédié `gatus-auth` (**obligatoire**, sinon 404) | idem |
+| Gatus (profil) | basic-auth dédié `gatus-auth` (**obligatoire**, sinon 404), ou aucun avec `compose.local-noauth.yml` (opt-in) | basic-auth dédié, **obligatoire** |
 | MySQL / MariaDB | réseau `databases` uniquement, aucun port hôte | idem |
 | SMTP Mailpit | réseau `mailer` uniquement | idem |
 | Sites applicatifs | selon leurs labels | selon leurs labels |
@@ -21,6 +21,11 @@ Règles :
 - **Échec fermé.** Une variable `*_USERS` vide rend le middleware invalide et le routeur est
   supprimé : l'outil répond 404, jamais « accès libre ». `make check` refuse de déployer dans
   ce cas, pour que le 404 ne surprenne pas.
+- **Sans basic-auth : en local seulement, et sur demande.** `compose.yml` garde les middlewares de
+  phpMyAdmin et de Gatus en dur. Seul l'override `compose.local-noauth.yml`, chargé par
+  `COMPOSE_FILE` dans le `.env` de l'hôte, les retire ; `make check` le refuse hors `ENV=local` et sur
+  un Traefik qui écoute sur toutes les interfaces. Un serveur ne peut donc pas l'activer par une
+  variable vide ou oubliée. L'écran de connexion SQL de phpMyAdmin reste.
 - **Un hôte `local` n'écoute jamais sur Internet.** `TRAEFIK_BIND=127.0.0.1:` ou l'IP d'une
   interface privée (VPN). Ne jamais placer un tunnel public (ngrok, Funnel, port-forward) devant
   Traefik : il expose **tous** les vhosts via l'en-tête `Host`, tableau de bord et phpMyAdmin

@@ -19,7 +19,7 @@ setup() {
   export GATUS_DIR="$SANDBOX/gatus-config"
   mkdir -p "$GATUS_DIR"
   cp "$ROOT/configuration/gatus/example/config.yaml" "$GATUS_DIR/"
-  unset PROFILES COMPOSE_PROFILES
+  unset PROFILES COMPOSE_PROFILES COMPOSE_FILE
   PATH="$ROOT/bin:$PATH"
 }
 teardown() { rm -rf "$SANDBOX"; }
@@ -478,4 +478,69 @@ STUB
   run infra-check
   [ "$status" -eq 0 ]
   [[ "$output" == *"jamais envoyés"* ]]
+}
+
+# --- Override local sans basic-auth (compose.local-noauth.yml) -----------------
+noauth_on() { echo "COMPOSE_FILE=compose.yml:compose.local-noauth.yml" >> "$INFRA_ENV_FILE"; }
+
+@test "noauth : local, TRAEFIK_PHPMYADMIN_USERS vide : OK, signalé" {
+  env_local; noauth_on; set_var TRAEFIK_PHPMYADMIN_USERS ""
+  run infra-check
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"sans basic-auth"* ]]
+  [[ "$output" == *"127.0.0.1:"* ]]
+}
+
+@test "noauth : local, gatus actif, TRAEFIK_GATUS_USERS vide : OK" {
+  env_local; gatus_on; noauth_on; set_var TRAEFIK_GATUS_USERS ""
+  run infra-check
+  [ "$status" -eq 0 ]
+}
+
+@test "noauth : ENV=prod : échec, même avec les hash renseignés" {
+  env_prod; noauth_on
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"compose.local-noauth.yml"*"ENV=local"* ]]
+}
+
+@test "noauth : COMPOSE_FILE de l'environnement compte aussi : ENV=prod : échec" {
+  env_prod
+  COMPOSE_FILE=compose.yml:compose.local-noauth.yml run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"compose.local-noauth.yml"* ]]
+}
+
+@test "noauth : ENV=prod, TRAEFIK_PHPMYADMIN_USERS reste obligatoire" {
+  env_prod; noauth_on; set_var TRAEFIK_PHPMYADMIN_USERS ""
+  run infra-check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"TRAEFIK_PHPMYADMIN_USERS vide"* ]]
+}
+
+@test "noauth : local, écoute sur toutes les interfaces : échec" {
+  for bind in "" "0.0.0.0:"; do
+    env_local; noauth_on; set_var TRAEFIK_BIND "$bind"
+    run infra-check
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"toutes les interfaces"* ]]
+  done
+}
+
+@test "sans noauth : TRAEFIK_BIND vide en local reste accepté (comportement inchangé)" {
+  env_local; set_var TRAEFIK_BIND ""
+  run infra-check
+  [ "$status" -eq 0 ]
+}
+
+@test "compose.yml : phpMyAdmin et Gatus gardent leur basic-auth en dur (échec fermé)" {
+  grep -q '"traefik.http.routers.phpmyadmin.middlewares=phpmyadmin-auth"' "$ROOT/compose.yml"
+  grep -q '"traefik.http.routers.gatus.middlewares=gatus-auth"' "$ROOT/compose.yml"
+}
+
+@test "compose.local-noauth.yml ne retire que les middlewares de phpMyAdmin et Gatus" {
+  f="$ROOT/compose.local-noauth.yml"
+  [ -f "$f" ]
+  labels="$(grep -E '^\s*- "' "$f" | sed -E 's/^\s*- "(.*)"\s*$/\1/' | sort)"
+  [ "$labels" = "$(printf '%s\n' 'traefik.http.routers.gatus.middlewares=' 'traefik.http.routers.phpmyadmin.middlewares=')" ]
 }

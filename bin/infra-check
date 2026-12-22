@@ -8,6 +8,7 @@
 #   3. aucun `$` seul dans un hash basic-auth (Compose le tronquerait en silence)
 #   4. traefik.<ENV>.yaml et le dossier dynamic/<ENV>/ avec au moins un *.yaml
 #   5. ENV=local : certificat mkcert présent ; ENV=prod : TRAEFIK_DASHBOARD_INSECURE=false
+#   5 bis. compose.local-noauth.yml (COMPOSE_FILE) : ENV=local et écoute restreinte (TRAEFIK_BIND) exigés
 #   6. profil gatus actif (COMPOSE_PROFILES du .env ou de l'environnement, ou PROFILES de make) :
 #      variables, dossier GATUS_CONFIG_DIR (absolu, hors du checkout, au moins un .yaml),
 #      variables référencées par la config
@@ -54,8 +55,17 @@ case "$env" in
   *) fail "ENV doit valoir local ou prod (actuel : '${env:-vide}')" ;;
 esac
 
+# Override local sans basic-auth (compose.local-noauth.yml), demandé par COMPOSE_FILE : celui du .env
+# ou celui de l'environnement (Compose préfère ce dernier). Les hash de phpMyAdmin et de Gatus ne sont
+# alors plus exigés, mais seulement en ENV=local (contrôle 5 bis).
+noauth=0
+case ":${COMPOSE_FILE:-}:$(v COMPOSE_FILE):" in *compose.local-noauth.yml*) noauth=1 ;; esac
+noauth_local=0
+[ "$noauth" = 1 ] && [ "$env" = local ] && noauth_local=1
+
 # --- 2. variables obligatoires -----------------------------------------------
-required="ENV MYSQL_ROOT_PASSWORD TRAEFIK_ENTRYPOINT TRAEFIK_PHPMYADMIN_USERS MONITORING_DOMAIN PMA_DOMAIN MAILPIT_DOMAIN"
+required="ENV MYSQL_ROOT_PASSWORD TRAEFIK_ENTRYPOINT MONITORING_DOMAIN PMA_DOMAIN MAILPIT_DOMAIN"
+[ "$noauth_local" = 1 ] || required="$required TRAEFIK_PHPMYADMIN_USERS"
 [ "$env" = prod ] && required="$required LETSENCRYPT_EMAIL TRAEFIK_CERTRESOLVER TRAEFIK_DASHBOARD_USERS TRAEFIK_MAILPIT_USERS TRAEFIK_MONITORING_MIDDLEWARE TRAEFIK_MAILPIT_MIDDLEWARE"
 for k in $required; do
   if [ -n "$(v "$k")" ]; then ok "$k renseignée"; else fail "$k vide ou absente"; fi
@@ -106,6 +116,22 @@ if [ "$env" = prod ]; then
   [ -n "$(v TRAEFIK_BIND)" ] && printf '  i TRAEFIK_BIND=%s : écoute restreinte sur un serveur prod, voulu ?\n' "$(v TRAEFIK_BIND)"
 fi
 
+# --- 5 bis. override local sans basic-auth --------------------------------------
+# Sans mot de passe, la seule protection de phpMyAdmin (toutes les bases de l'hôte) est l'écoute
+# restreinte de Traefik : refusé hors ENV=local, et sur un Traefik qui écoute sur toutes les interfaces.
+if [ "$noauth" = 1 ]; then
+  if [ "$env" != local ]; then
+    fail "compose.local-noauth.yml chargé (COMPOSE_FILE) alors que ENV=${env:-vide} : réservé à ENV=local, phpMyAdmin et Gatus seraient sans mot de passe"
+  else
+    case "$(v TRAEFIK_BIND)" in
+      ''|0.0.0.0:|'[::]:'|:)
+        fail "compose.local-noauth.yml avec TRAEFIK_BIND='$(v TRAEFIK_BIND)' : phpMyAdmin sans mot de passe écouterait sur toutes les interfaces (127.0.0.1: ou l'IP du VPN)" ;;
+      *)
+        printf '  i phpMyAdmin et Gatus sans basic-auth (compose.local-noauth.yml) : seule protection, l écoute restreinte sur %s\n' "$(v TRAEFIK_BIND)" ;;
+    esac
+  fi
+fi
+
 # --- 6. Gatus (profil optionnel) -----------------------------------------------
 # Image lue dans compose.yml (même version que celle déployée) ; variables transmises au conteneur
 # par le service gatus de compose.yml : à garder alignées.
@@ -118,7 +144,9 @@ for p in $(printf '%s %s %s' "${PROFILES:-}" "${COMPOSE_PROFILES:-}" "$(v COMPOS
 done
 gatus_dir=""
 if [ "$gatus" = 1 ]; then
-  for k in GATUS_CONFIG_DIR GATUS_DOMAIN TRAEFIK_GATUS_USERS $GATUS_PASSED_VARS; do
+  gatus_required="GATUS_CONFIG_DIR GATUS_DOMAIN $GATUS_PASSED_VARS"
+  [ "$noauth_local" = 1 ] || gatus_required="$gatus_required TRAEFIK_GATUS_USERS"
+  for k in $gatus_required; do
     # Telegram vide : Gatus démarre quand même et ignore le fournisseur, sans alerte ni erreur.
     if [ -n "$(v "$k")" ]; then ok "$k renseignée (gatus)"; else fail "$k vide ou absente (profil gatus)"; fi
   done

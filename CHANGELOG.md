@@ -6,6 +6,11 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Ajouts
+- Override facultatif **`compose.local-noauth.yml`** : sur un hôte `ENV=local`, phpMyAdmin et la page
+  d'état Gatus sans basic-auth (`COMPOSE_FILE=compose.yml:compose.local-noauth.yml` dans `.env`).
+  `compose.yml` garde les deux basic-auth en dur ; `make check` refuse l'override hors `ENV=local` ou si
+  `TRAEFIK_BIND` est vide ou `0.0.0.0:`. **Action serveur** : aucune en prod. Hôte local qui le veut :
+  ligne `COMPOSE_FILE` dans `.env`, `make check`, puis `docker compose up -d phpmyadmin` (et `gatus`).
 - Profil `glitchtip` : envoi des e-mails par **Brevo (API)** avec `GLITCHTIP_EMAIL_BACKEND` et
   `GLITCHTIP_BREVO_API_KEY`, ou par SMTP avec `GLITCHTIP_EMAIL_URL` ; `make check` refuse un mode incomplet
   ou deux modes à la fois, et exige `GLITCHTIP_FROM_EMAIL` dès qu'un envoi réel est configuré. Le défaut
