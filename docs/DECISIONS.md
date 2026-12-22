@@ -219,6 +219,24 @@ depuis un fichier monté) ; un `make test` en `ENV=test` vidait la base de dev (
 `PROJECT_OVERRIDES` (make garde la dernière lue, celle du type, avec une alerte). Une règle nginx du projet
 qui contredit le refus des chemins cachés (placée après lui). Des args d'image dans `.docker/.env`.
 
+## 2026-12-22 — Hôte local : phpMyAdmin et Gatus sans basic-auth, sur demande
+
+**Décision.** Un override `compose.local-noauth.yml`, chargé par `COMPOSE_FILE` dans le `.env` de l'hôte,
+vide la liste de middlewares des routeurs `phpmyadmin` et `gatus`. `compose.yml` ne change pas : les deux
+basic-auth y restent en dur, en échec fermé. `make check` refuse l'override hors `ENV=local` et sur un
+Traefik qui écoute sur toutes les interfaces (`TRAEFIK_BIND` vide ou `0.0.0.0:`) ; avec lui, les hash
+`TRAEFIK_PHPMYADMIN_USERS` et `TRAEFIK_GATUS_USERS` ne sont plus exigés.
+
+**Pourquoi.** Sur une machine de développement qui n'écoute que sur la boucle locale ou un VPN, le
+basic-auth ajoute une saisie sans protéger grand-chose de plus : l'écran de connexion SQL de phpMyAdmin
+reste. Une variable de middleware (le modèle de Mailpit) aurait rendu l'ouverture possible sur un serveur
+par une simple ligne vide dans `.env` ; un fichier nommé, à charger explicitement et refusé en prod, ne
+l'est pas.
+
+**Ce que ça exclut.** L'override sur un hôte `prod`, et sur un hôte local joignable sur toutes ses
+interfaces. Un tunnel public devant un Traefik local reste interdit (avant ce dépôt) : avec l'override, il
+ouvrirait phpMyAdmin à Internet.
+
 ## À trancher
 
 - ~~Licence~~ : MIT, tranché le 2026-10-07.

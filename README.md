@@ -10,7 +10,7 @@ tient dans un `.env` et un dossier de configuration par environnement.
 | Traefik v3.8 | `infra_traefik` | Reverse proxy, TLS (mkcert en local, Let's Encrypt en prod), redirection 80→443 | 80, 443 |
 | MySQL 8.4 LTS | `infra_mysql_8_0` (nom historique, conservé) | Base partagée par les applications | réseau `databases` |
 | MariaDB 11.3 | `infra_mariadb_11_3` | Second moteur, **profil optionnel** | réseau `databases` |
-| phpMyAdmin | `infra_phpmyadmin` | Console SQL des deux moteurs, basic-auth dédié | `$PMA_DOMAIN` |
+| phpMyAdmin | `infra_phpmyadmin` | Console SQL des deux moteurs, basic-auth dédié (facultatif en local, `compose.local-noauth.yml`) | `$PMA_DOMAIN` |
 | Mailpit | `infra_mailer` | Capteur SMTP + interface web | `infra_mailer:1025`, `$MAILPIT_DOMAIN` |
 | Gatus v5.37 | `infra_gatus` | Surveillance externe d'autres hôtes, alertes Telegram, **profil optionnel** `gatus` | `$GATUS_DOMAIN` (basic-auth dédié) |
 
@@ -78,6 +78,7 @@ infra_gatus` après un retrait de fichier (une modification, elle, est vue).
 
 ```
 compose.yml                      les six services, un seul fichier pour tous les hôtes
+compose.local-noauth.yml         override local facultatif : phpMyAdmin et Gatus sans basic-auth (COMPOSE_FILE)
 .env.example                     toutes les variables, commentées
 Makefile                         networks · certs · check · up · down · ps · logs · traefik-config · deploy · test
 bin/infra-check                  la vérification pré-déploiement (make check)

@@ -1,0 +1,21 @@
+# Override LOCAL : phpMyAdmin et la page d'état Gatus sans basic-auth.
+#
+# compose.yml garde les deux basic-auth en dur (échec fermé) ; ce fichier ne fait que vider la liste
+# de middlewares de leurs routeurs. Il n'est chargé que si le .env de l'hôte le demande :
+#
+#   COMPOSE_FILE=compose.yml:compose.local-noauth.yml
+#
+# make check le refuse si ENV n'est pas local, ou si Traefik écoute sur toutes les interfaces
+# (TRAEFIK_BIND vide ou 0.0.0.0:). La seule protection qui reste est l'écoute restreinte (boucle locale
+# ou VPN) : jamais de tunnel public devant Traefik (docs/SECURITY.md), il ouvrirait phpMyAdmin à
+# Internet. L'écran de connexion SQL de phpMyAdmin, lui, reste.
+#
+# Prise en compte (labels d'un conteneur) : docker compose up -d phpmyadmin, et gatus si le profil tourne.
+# Retrait : supprimer la ligne COMPOSE_FILE, puis la même commande.
+services:
+  phpmyadmin:
+    labels:
+      - "traefik.http.routers.phpmyadmin.middlewares="
+  gatus:
+    labels:
+      - "traefik.http.routers.gatus.middlewares="

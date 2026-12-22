@@ -51,7 +51,7 @@ mkcert -install
 git clone <url> ~/infra && cd ~/infra
 cp .env.example .env && $EDITOR .env        # ENV=local, MYSQL_ROOT_PASSWORD, TRAEFIK_PHPMYADMIN_USERS
 make networks && make certs && make up
-curl -k -I https://phpmyadmin.docker.test   # 401 attendu (basic-auth), pas 404
+curl -k -I https://phpmyadmin.docker.test   # 401 attendu (basic-auth), pas 404 ; 200 avec compose.local-noauth.yml
 ```
 Puis résoudre `*.docker.test` vers la machine. Chaque application : `docker compose up -d` dans
 son dossier, après ce socle.
