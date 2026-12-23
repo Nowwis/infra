@@ -32,7 +32,8 @@ WP_LOCAL_URL := $(or $(LOCAL_URL),https://$(COMPOSE_PROJECT_DOMAIN))
 PROD_HOST    := $(patsubst http://%,%,$(patsubst https://%,%,$(PROD_URL)))
 LOCAL_HOST   := $(patsubst http://%,%,$(patsubst https://%,%,$(WP_LOCAL_URL)))
 SSH          := ssh -o BatchMode=yes
-MYSQL_ROOT   := docker exec -i $(DB_ROOT_CONTAINER) sh -c 'exec mysql -uroot -p"$$MYSQL_ROOT_PASSWORD" "$$@"' sh
+# Client et variable du conteneur : mariadb/MARIADB_ROOT_PASSWORD (image mariadb), sinon mysql/MYSQL_ROOT_PASSWORD.
+MYSQL_ROOT   := docker exec -i $(DB_ROOT_CONTAINER) sh -c 'exec $$(command -v mariadb || command -v mysql) -uroot -p"$${MARIADB_ROOT_PASSWORD:-$$MYSQL_ROOT_PASSWORD}" "$$@"' sh
 SEARCH_REPLACE := --all-tables-with-prefix --precise --skip-columns=guid --report-changed-only
 
 .PHONY: wp core wp-config db-create db-pull files-pull cache-purge check-remote
