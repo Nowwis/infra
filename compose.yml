@@ -73,8 +73,19 @@ services:
     profiles: [mariadb]
     environment:
       MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    # Plafond mémoire du conteneur : tampon InnoDB (1G, configuration/mariadb_11_8/conf.d) + connexions.
+    mem_limit: ${MARIADB_MEM_LIMIT:-3g}
+    healthcheck:
+      # healthcheck.sh (fourni par l'image) d'abord ; repli sur un ping root si le dossier de données
+      # préexiste sans le compte de santé (datas/ réutilisé d'une ancienne version).
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized || MYSQL_PWD=\"$$MARIADB_ROOT_PASSWORD\" mariadb-admin -uroot ping --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     volumes:
       - ./datas/mariadb_11_3/datas:/var/lib/mysql
+      - ./configuration/mariadb_11_8/conf.d:/etc/mysql/conf.d:ro
     networks:
       - databases
 
@@ -87,7 +98,7 @@ services:
     environment:
       # Les deux moteurs sont proposés ; l'entrée MariaDB n'est joignable que si le profil tourne.
       - PMA_HOSTS=infra_mysql_8_0,infra_mariadb_11_3
-      - PMA_VERBOSES=MySQL 8.4,MariaDB 11.3.2
+      - PMA_VERBOSES=MySQL 8.4,MariaDB 11.8
       - UPLOAD_LIMIT=${PMA_UPLOAD_LIMIT:-512M}
     labels:
       - "traefik.enable=true"

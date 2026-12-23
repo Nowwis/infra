@@ -1,0 +1,23 @@
+# Réglages du second moteur (MariaDB 11.8 LTS). Montés en lecture seule sur /etc/mysql/conf.d.
+# Objectif : se comporter comme le MySQL 8.4 du socle pour les applications (jeu de caractères,
+# collation, mode SQL strict, taille des paquets). Rien ici n'est propre à un hôte.
+[mariadbd]
+character-set-server = utf8mb4
+collation-server     = utf8mb4_unicode_ci
+# MariaDB 11.8 est livré en uca1400 : les tables créées sans collation explicite suivraient ce défaut.
+# Aligné sur le sql_mode par défaut de MySQL 8.4.
+sql_mode = ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+# MySQL 8.4 : 64M ; MariaDB : 16M par défaut (imports, blobs, dumps volumineux).
+max_allowed_packet = 64M
+# InnoDB : le conteneur MySQL du socle tourne sans réglage (tampon 128M). Valeurs modestes, à relever
+# par hôte si la mémoire le permet (fichier supplémentaire 20-*.cnf, jamais ce fichier).
+innodb_buffer_pool_size = 1G
+innodb_log_file_size    = 256M
+innodb_flush_log_at_trx_commit = 1
+innodb_file_per_table   = 1
+max_connections = 200
+# Pas de journal binaire : aucune réplication, les sauvegardes sont des dumps logiques.
+skip-log-bin
+
+[client]
+default-character-set = utf8mb4

@@ -6,6 +6,11 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Ajouts
+- Service `mariadb` prêt pour la production : `configuration/mariadb_11_8/conf.d/10-infra.cnf` (utf8mb4,
+  `utf8mb4_unicode_ci`, `sql_mode` aligné sur MySQL 8.4, paquets 64M, InnoDB modeste, pas de binlog),
+  healthcheck, plafond mémoire `MARIADB_MEM_LIMIT` (défaut 3g), phpMyAdmin affiche « MariaDB 11.8 ».
+  **Action serveur** : `git pull`, puis `docker compose --profile mariadb up -d mariadb` (ne touche pas
+  aux autres services) ; `COMPOSE_PROFILES` peut contenir `mariadb`.
 - Override facultatif **`compose.local-noauth.yml`** : sur un hôte `ENV=local`, phpMyAdmin et la page
   d'état Gatus sans basic-auth (`COMPOSE_FILE=compose.yml:compose.local-noauth.yml` dans `.env`).
   `compose.yml` garde les deux basic-auth en dur ; `make check` refuse l'override hors `ENV=local` ou si
