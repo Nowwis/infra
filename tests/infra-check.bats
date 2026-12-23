@@ -436,6 +436,25 @@ STUB
   [ "$status" -eq 0 ]
 }
 
+@test "mariadb : compose.yml versionné déclare la série 11.8, un healthcheck et la configuration montée" {
+  run grep -E '^[[:space:]]*image:[[:space:]]*mariadb:11\.8\.[0-9]+([[:space:]]|$)' "$ROOT/compose.yml"
+  [ "$status" -eq 0 ]
+  run grep -E 'healthcheck\.sh --connect --innodb_initialized' "$ROOT/compose.yml"
+  [ "$status" -eq 0 ]
+  run grep -F './configuration/mariadb_11_8/conf.d:/etc/mysql/conf.d:ro' "$ROOT/compose.yml"
+  [ "$status" -eq 0 ]
+  run grep -F 'MariaDB 11.8' "$ROOT/compose.yml"
+  [ "$status" -eq 0 ]
+}
+
+@test "mariadb : configuration serveur alignée sur MySQL 8.4 (utf8mb4, unicode_ci, sql_mode strict)" {
+  conf="$ROOT/configuration/mariadb_11_8/conf.d/10-infra.cnf"
+  run grep -E '^character-set-server[[:space:]]*=[[:space:]]*utf8mb4$' "$conf"; [ "$status" -eq 0 ]
+  run grep -E '^collation-server[[:space:]]*=[[:space:]]*utf8mb4_unicode_ci$' "$conf"; [ "$status" -eq 0 ]
+  run grep -E '^sql_mode[[:space:]]*=[[:space:]]*ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION$' "$conf"; [ "$status" -eq 0 ]
+  run grep -E '^max_allowed_packet[[:space:]]*=[[:space:]]*64M$' "$conf"; [ "$status" -eq 0 ]
+}
+
 @test "glitchtip : Brevo complet (backend, clé, expéditeur) : OK" {
   env_prod; glitchtip_on
   printf 'GLITCHTIP_EMAIL_BACKEND=anymail.backends.sendinblue.EmailBackend\nGLITCHTIP_BREVO_API_KEY=xkeysib-abc\nGLITCHTIP_FROM_EMAIL=no-reply@example.org\n' >> "$INFRA_ENV_FILE"
