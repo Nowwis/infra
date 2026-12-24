@@ -16,7 +16,7 @@ $env = static function (string $name, string $default = ''): string {
 define('DB_NAME', $env('WORDPRESS_DB_NAME', 'wordpress'));
 define('DB_USER', $env('WORDPRESS_DB_USER', 'wordpress'));
 define('DB_PASSWORD', $env('WORDPRESS_DB_PASSWORD'));
-define('DB_HOST', $env('WORDPRESS_DB_HOST', 'infra_mysql_8_0'));
+define('DB_HOST', $env('WORDPRESS_DB_HOST', 'infra_mariadb_11_3'));
 define('DB_CHARSET', 'utf8mb4');
 define('DB_COLLATE', '');
 

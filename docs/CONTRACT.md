@@ -51,7 +51,7 @@ Variables attendues dans le `.env` de l'application :
 | `COMPOSE_PROJECT_DOMAIN` | `<slug>.docker.test` | vrai domaine |
 | `TRAEFIK_ENTRYPOINT` | `websecure` | `websecure` |
 | `TRAEFIK_CERTRESOLVER` | **vide** (mkcert via provider fichier) | `le` |
-| `DATABASE_URL` | `mysql://user:pass@infra_mysql_8_0/<slug>` | `mysql://user:pass@infra_mysql_8_0/prod_<slug>` |
+| `DATABASE_URL` | `mysql://user:pass@infra_mariadb_11_3/<slug>` | `mysql://user:pass@infra_mariadb_11_3/prod_<slug>` |
 | `MAILER_DSN` | `smtp://infra_mailer:1025` | le vrai relais SMTP, **pas** Mailpit |
 
 Le label `traefik.docker.network=traefik` est **obligatoire** dès qu'un service est sur
@@ -83,8 +83,8 @@ pas entrer en collision avec un autre projet de l'hôte.
 
 ## 3. Base de données
 
-- Hôte : `infra_mysql_8_0` (ou `infra_mariadb_11_3` si le profil tourne et que l'application
-  l'a choisi). Port 3306, non publié sur l'hôte : passer par phpMyAdmin ou `docker exec`.
+- Hôte : `infra_mariadb_11_3` (MariaDB 11.8, profil `mariadb`) ; `infra_mysql_8_0` ne sert plus qu'au retour
+  arrière (arrêt prévu le 31/12). Doctrine : `serverVersion=11.8.10-MariaDB`. Port 3306, non publié sur l'hôte : passer par phpMyAdmin ou `docker exec`.
 - Créer la base et un compte dédié :
   ```sql
   CREATE DATABASE `prod_monapp` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
