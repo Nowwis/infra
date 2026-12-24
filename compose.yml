@@ -242,6 +242,7 @@ services:
       - "traefik.http.routers.glitchtip.tls=true"
       - "traefik.http.routers.glitchtip.entrypoints=${TRAEFIK_ENTRYPOINT}"
       - "traefik.http.routers.glitchtip.tls.certresolver=${TRAEFIK_CERTRESOLVER}"
+      - "traefik.http.routers.glitchtip.middlewares=security-headers@file"
       - "traefik.http.services.glitchtip.loadbalancer.server.port=8000"
       - "traefik.docker.network=traefik"
     networks:
