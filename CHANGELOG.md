@@ -6,6 +6,9 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Ajouts
+- Middlewares `security-headers` et `security-headers-idp` aussi en local (`dynamic/local/main.yaml`, HSTS 300 s) :
+  sans eux, un label qui les cite rendait le routeur invalide (404). Test `site-template.bats` corrigé (`grep -w`,
+  il attrapait `PHP_VERSION_ID`). **Action serveur** : aucune sur la prod ; en local, `make traefik-config` si besoin.
 - Service `mariadb` prêt pour la production : `configuration/mariadb_11_8/conf.d/10-infra.cnf` (utf8mb4,
   `utf8mb4_unicode_ci`, `sql_mode` aligné sur MySQL 8.4, paquets 64M, InnoDB modeste, pas de binlog),
   healthcheck, plafond mémoire `MARIADB_MEM_LIMIT` (défaut 3g), phpMyAdmin affiche « MariaDB 11.8 ».

@@ -227,7 +227,7 @@ nodejs_command() {
 }
 
 @test "la version PHP n'est jamais une variable d'environnement (.env non synchronisé au déploiement)" {
-  run grep -rn 'PHP_VERSION' "$T/.docker" "$T/Makefile"
+  run grep -rnw 'PHP_VERSION' "$T/.docker" "$T/Makefile"
   [ "$status" -eq 1 ]
 }
 

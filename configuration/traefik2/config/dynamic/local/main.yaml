@@ -1,5 +1,43 @@
 # Config dynamique LOCALE. Tout *.yaml de ce dossier est chargé et rechargé à chaud.
 # Ici : le certificat mkcert qui couvre *.docker.test (généré par `make certs`).
+# Mêmes middlewares d'en-têtes que la prod (dynamic/prod/main.yaml) : les applications
+# les référencent dans leurs labels (`middlewares=security-headers@file`). Absents ici,
+# Traefik désactive le routeur (« middleware does not exist ») et le site répond 404.
+http:
+  middlewares:
+    # En-têtes de sécurité navigateur pour une application web classique.
+    # Pas de Content-Security-Policy ici : elle demande un nonce par requête, donc elle
+    # relève de l'application, pas du reverse proxy.
+    security-headers:
+      headers:
+        # HSTS par paliers : une erreur est irréversible côté navigateur pendant max-age.
+        # Palier 1 = 300 s. Passer à 31536000 après quelques jours sans incident, puis
+        # includeSubDomains et preload seulement après inventaire de TOUS les sous-domaines
+        # (chacun doit être joignable en HTTPS seul).
+        stsSeconds: 300
+        stsIncludeSubdomains: false
+        stsPreload: false
+        contentTypeNosniff: true
+        # SAMEORIGIN plutôt que DENY : laisse une application afficher ses propres PDF
+        # en <embed> ou ses aperçus en iframe de même origine.
+        customFrameOptionsValue: SAMEORIGIN
+        referrerPolicy: strict-origin-when-cross-origin
+        permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=()"
+        customResponseHeaders:
+          Cross-Origin-Opener-Policy: "same-origin"
+
+    # Variante pour un fournisseur d'identité (SSO) qui émet déjà lui-même des en-têtes plus
+    # stricts (X-Frame-Options: DENY, nosniff, Referrer-Policy: same-origin). Les réémettre
+    # depuis Traefik les écraserait : on n'ajoute que ce qui manque.
+    security-headers-idp:
+      headers:
+        stsSeconds: 300
+        stsIncludeSubdomains: false
+        stsPreload: false
+        permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), midi=()"
+        customResponseHeaders:
+          Cross-Origin-Opener-Policy: "same-origin"
+
 tls:
   certificates:
     - certFile: /etc/certs/docker.localhost.pem
