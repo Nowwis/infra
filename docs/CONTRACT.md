@@ -122,8 +122,9 @@ pas entrer en collision avec un autre projet de l'hôte.
 
 Promis : les noms `infra_traefik`, `infra_mysql_8_0`, `infra_mariadb_11_3`, `infra_mailer`,
 `infra_phpmyadmin` ; les réseaux `traefik`, `databases`, `mailer` ; les middlewares
-`security-headers@file` et `security-headers-idp@file` **en prod** (absents en local : un
-label qui les cite y rend le routeur invalide, donc un 404) ; l'entrypoint `websecure` ; le
+`security-headers@file` et `security-headers-idp@file` en prod comme en local (le local
+les porte aussi : sans eux, un label qui les cite rend le routeur invalide, donc un 404 ; en local le HSTS
+reste à 300 s) ; l'entrypoint `websecure` ; le
 résolveur `le` en prod ; le refus en 403 de tout chemin caché hors `/.well-known/`, sur tous les
 hôtes et dans les deux ENV (`SECURITY.md` §5), qui ne dispense pas l'application du point 7 du §5.
 
