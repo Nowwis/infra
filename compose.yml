@@ -119,7 +119,7 @@ services:
       - databases
 
   mailer:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.35.1
     container_name: infra_mailer
     restart: always
     environment:
@@ -146,7 +146,7 @@ services:
   # donne la forme. Service nommé `gatus`, pas `monitoring` : ce nom désigne déjà le routeur du
   # tableau de bord Traefik et MONITORING_DOMAIN.
   gatus:
-    image: twinproduction/gatus:v5.37.0
+    image: twinproduction/gatus:v5.38.0
     container_name: infra_gatus
     restart: always
     profiles: [gatus]
@@ -206,7 +206,7 @@ services:
       - glitchtip
 
   glitchtip:
-    image: glitchtip/glitchtip:7.0.1
+    image: glitchtip/glitchtip:7.0.3
     container_name: infra_glitchtip
     restart: always
     profiles: [glitchtip]
