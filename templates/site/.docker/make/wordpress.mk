@@ -25,7 +25,7 @@ LOCAL_URL   ?=
 WP_VERSION  ?=
 WP_LOCALE   ?=
 WP_LOCAL_DEACTIVATE ?=
-DB_ROOT_CONTAINER ?= infra_mysql_8_0
+DB_ROOT_CONTAINER ?= infra_mariadb_11_3
 
 WP_LOCAL_URL := $(or $(LOCAL_URL),https://$(COMPOSE_PROJECT_DOMAIN))
 # Hôte seul (sans schéma) pour remplacer aussi les URL relatives au protocole (//example.com).

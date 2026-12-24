@@ -40,7 +40,7 @@ Le site répond sur `https://<COMPOSE_PROJECT_NAME>.docker.test` (certificat mkc
 
 ## Choix du modèle
 
-- **PHP** : une seule image, version **figée dans `.docker/php/Dockerfile`** (`FROM php:8.4-fpm`),
+- **PHP** : une seule image, version **figée dans `.docker/php/Dockerfile`** (`FROM php:8.5-fpm`),
   jamais dans `.docker/.env` (voir `docs/DECISIONS.md`, 2026-10-21). Changer de version = une PR.
   Extensions communes aux trois frameworks (dont `soap`). Xdebug par `ENABLE_XDEBUG=1` puis `make upbuild`.
   Compléments facultatifs (wkhtmltopdf, pcov, paquets et extensions PECL) : voir « Ce qui est propre au projet ».

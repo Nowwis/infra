@@ -263,7 +263,7 @@ nodejs_command() {
 @test "wordpress : le conteneur php reçoit la base de .docker/.env" {
   use_type wordpress
   run config docker-compose.yml
-  [[ "$output" == *"WORDPRESS_DB_HOST: infra_mysql_8_0"* ]]
+  [[ "$output" == *"WORDPRESS_DB_HOST: infra_mariadb_11_3"* ]]
   [[ "$output" == *"WORDPRESS_DB_NAME: site"* ]]
   [[ "$output" == *"COMPOSE_PROJECT_DOMAIN: site.docker.test"* ]]
 }

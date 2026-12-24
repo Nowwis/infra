@@ -5,6 +5,12 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 
 ## Non publié
 
+### Modifications
+- Modèle de site (`templates/site`) : PHP 8.5 (`FROM php:8.5-fpm`) et base locale sur MariaDB 11.8
+  (`infra_mariadb_11_3` par défaut pour WordPress : `.env.example`, `wp-config.local.php`, `wordpress.mk`) ;
+  contrat `docs/CONTRACT.md` aligné. **Action** : les sites existants gardent leur Dockerfile (version figée dans
+  chaque dépôt) ; rien à faire sur les serveurs.
+
 ### Ajouts
 - Middlewares `security-headers` et `security-headers-idp` aussi en local (`dynamic/local/main.yaml`, HSTS 300 s) :
   sans eux, un label qui les cite rendait le routeur invalide (404). Test `site-template.bats` corrigé (`grep -w`,
