@@ -6,6 +6,8 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Modifications
+- Modèle de site : conteneur `nodejs` en Node 24 LTS (`node:24`, Node 22 en fin de vie le 30/04/2027).
+  **Action** : aucune sur les serveurs.
 - Modèle de site (`templates/site`) : PHP 8.5 (`FROM php:8.5-fpm`) et base locale sur MariaDB 11.8
   (`infra_mariadb_11_3` par défaut pour WordPress : `.env.example`, `wp-config.local.php`, `wordpress.mk`) ;
   contrat `docs/CONTRACT.md` aligné. **Action** : les sites existants gardent leur Dockerfile (version figée dans

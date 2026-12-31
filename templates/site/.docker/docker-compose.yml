@@ -49,7 +49,7 @@ services:
 
     nodejs:
         profiles: [assets]
-        image: node:22
+        image: node:24
         user: "${UID}:${GID}"
         working_dir: /var/www
         environment:
