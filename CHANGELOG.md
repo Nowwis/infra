@@ -6,6 +6,8 @@ requise : nouvelle variable `.env`, `make traefik-config`, cron, ou rien.
 ## Non publié
 
 ### Modifications
+- Mailpit 1.35.2 (avis GHSA-g83v-5h2j-79m9 et GHSA-hcqq-3p5j-gmg4). **Action serveur** : `git pull`, puis
+  `docker compose up -d mailer` (`make deploy` ne recrée pas ce service ; les messages capturés sont perdus).
 - Modèle de site : conteneur `nodejs` en Node 24 LTS (`node:24`, Node 22 en fin de vie le 30/04/2027).
   **Action** : aucune sur les serveurs.
 - Modèle de site (`templates/site`) : PHP 8.5 (`FROM php:8.5-fpm`) et base locale sur MariaDB 11.8
